@@ -1,0 +1,7 @@
+# proxies.txt — apni proxies yahan daalo, aik per line.
+# Format:
+#   http://user:pass@127.0.0.1:8080
+#   socks5://127.0.0.1:1080
+#   http://127.0.0.1:3128
+# # se shuru lines comments hain. File khaali ho to direct connection.
+# Koi remote proxy list default mein fetch nahi hoti.

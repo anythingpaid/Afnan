@@ -1,0 +1,11 @@
+# Private licence key — NEVER commit. Admin only, outside the repo.
+afnan-licence-private.pem
+*-private.pem
+*.pem
+# Local config (device key + trial state) — per-device, not shared.
+config.json
+anythingpaid_afnan_config.json
+data/
+__pycache__/
+*.pyc
+integrity-manifest.json

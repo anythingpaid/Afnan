@@ -1,0 +1,85 @@
+#!/bin/bash
+# AFNAN COMMAND LAUNCHER — own build for @anythingpaid
+# Clean-room Python tool. No binaries, no Android app, no server.
+# Repo: https://github.com/anythingpaid/Afnan
+GITHUB_URL="https://github.com/anythingpaid/Afnan/releases/latest"
+# Launcher: Termux storage check -> Python + deps check -> config check
+# -> exec python3 afnan.py (same file on every architecture).
+
+# ==========================================
+#        AFNAN COMMAND LAUNCHER
+#        Owner: @anythingpaid
+# ==========================================
+
+G='\e[1;32m'
+R='\e[1;31m'
+C='\e[1;36m'
+Y='\e[1;33m'
+W='\e[0m'
+
+clear
+echo -e "${C}==========================================${W}"
+echo -e "${G}         AFNAN COMMAND LAUNCHER            ${W}"
+echo -e "${G}         Owner: @anythingpaid             ${W}"
+echo -e "${C}==========================================${W}"
+
+# --- STEP 1: STORAGE PERMISSION CHECK (Termux only) ---
+if command -v termux-setup-storage &> /dev/null; then
+    echo -e "${C}[*] Checking Storage Permissions...${W}"
+    if [ ! -d "$HOME/storage/shared" ]; then
+        echo -e "${Y}[!] Storage permission is required. Please ALLOW the popup.${W}"
+        termux-setup-storage
+        sleep 5
+    fi
+    if ! touch /sdcard/.afnan_permission_test 2>/dev/null; then
+        echo -e "${R}[!] FATAL: Storage permission was NOT granted!${W}"
+        echo -e "${Y}Please go to Settings > Apps > Termux > Permissions and allow Storage.${W}"
+        exit 1
+    else
+        rm -f /sdcard/.afnan_permission_test
+        echo -e "${G}[✔] Storage Access Verified.${W}"
+    fi
+fi
+
+# --- STEP 2: SYSTEM HEALTH & PACKAGE CHECK ---
+echo -e "${C}[*] Checking System Health & Dependencies...${W}"
+if ! command -v python3 &> /dev/null; then
+    echo -e "${Y}[*] Python not found. Installing Python...${W}"
+    if command -v pkg &> /dev/null; then
+        pkg install -y python
+    elif command -v apt-get &> /dev/null; then
+        apt-get update -y -q && apt-get install -y -q python3 python3-pip
+    else
+        echo -e "${R}[!] Python3 install nahi ho saka — khud install karo.${W}"
+        exit 1
+    fi
+fi
+
+if ! python3 -c "import requests, rich, cryptography" &> /dev/null; then
+    echo -e "${Y}[*] Installing required Python modules...${W}"
+    python3 -m pip install --upgrade pip --quiet &>/dev/null
+    python3 -m pip install -r requirements.txt --quiet &>/dev/null || \
+        python3 -m pip install requests rich urllib3 pycryptodome cryptography --quiet &>/dev/null
+    echo -e "${G}[✔] Core modules installed.${W}"
+else
+    echo -e "${G}[✔] System Packages are Healthy.${W}"
+fi
+
+# --- STEP 3: CONFIG / ACTIVATION NOTE (no Android app needed) ---
+# Pehli dafa: afnan.py khud Device ID dikhata hai aur 7-day trial shuru
+# karta hai. Key milne par menu mein "Activate" se paste karo.
+# Config: /sdcard/anythingpaid_afnan_config.json ya ~/.config/afnan/config.json
+echo -e "${C}[*] Config: /sdcard/anythingpaid_afnan_config.json (ya ~/.config/afnan/config.json)${W}"
+
+# --- STEP 4: LAUNCH (pure Python — har architecture par aik hi file) ---
+echo -e "${C}[*] Launching AFNAN (Python, no binary)...${W}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)"
+if [ -f "$SCRIPT_DIR/afnan.py" ]; then
+    cd "$SCRIPT_DIR" && exec python3 afnan.py "$@"
+elif [ -f "./afnan.py" ]; then
+    exec python3 afnan.py "$@"
+else
+    echo -e "${R}[!] Error: afnan.py not found!${W}"
+    echo -e "${Y}afnan.py ko AFNAN1 wali folder mein rakho.${W}"
+    exit 1
+fi
