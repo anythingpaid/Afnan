@@ -7,7 +7,7 @@ Termux Facebook tool.
 ```bash
 pkg update -y && pkg upgrade -y
 pkg install python git -y
-pip install requests rich urllib3 pycryptodome cryptography bs4 faker fake-useragent
+pip install requests rich urllib3 pycryptodome bs4 faker fake-useragent
 rm -rf Afnan
 git clone --depth=1 https://github.com/anythingpaid/Afnan.git
 cd Afnan/own
